@@ -5,14 +5,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import { getCrawlAdmin, runCrawlNow, setCrawlEnabled, type CrawlAdminView } from "@/app/actions/adminCourtCrawl";
+import { getCrawlAdmin, runCrawlNow, setCrawlEnabled, setCrawlInterval, type CrawlAdminView } from "@/app/actions/adminCourtCrawl";
 import { getAccessToken } from "@/lib/authToken";
 import { useAuthUser } from "@/lib/useAuthUser";
 
 export default function CourtCrawlAdmin({ onRefreshed }: { onRefreshed: () => void }) {
   const { userId } = useAuthUser();
   const [view, setView] = useState<CrawlAdminView | null>(null);
-  const [busy, setBusy] = useState<"toggle" | "run" | null>(null);
+  const [busy, setBusy] = useState<"toggle" | "run" | "interval" | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -39,6 +39,16 @@ export default function CourtCrawlAdmin({ onRefreshed }: { onRefreshed: () => vo
     setBusy(null);
   };
 
+  const changeInterval = async (minutes: number) => {
+    if (minutes === view.intervalMinutes) return;
+    setBusy("interval");
+    setMsg(null);
+    const r = await setCrawlInterval(await getAccessToken(), minutes);
+    if (r.success) setView({ ...view, intervalMinutes: r.intervalMinutes });
+    else setMsg(r.error);
+    setBusy(null);
+  };
+
   const runNow = async () => {
     setBusy("run");
     setMsg(null);
@@ -57,7 +67,7 @@ export default function CourtCrawlAdmin({ onRefreshed }: { onRefreshed: () => vo
         <div>
           <p className="text-sm font-extrabold">🛠 빈 코트 수집</p>
           <p className="text-xs text-ink-muted mt-0.5">
-            정기 수집(매시 정각, 오전 9시~밤 11시) {view.enabled ? "켜짐" : "꺼짐"}
+            정기 수집({view.intervalMinutes === 30 ? "30분마다" : "매시 정각"}, 오전 9시~밤 11시) {view.enabled ? "켜짐" : "꺼짐"}
           </p>
         </div>
         {/* 좌우로 밀어서 켜고 끄는 스위치 (관리자만) */}
@@ -73,6 +83,31 @@ export default function CourtCrawlAdmin({ onRefreshed }: { onRefreshed: () => vo
           <span className={`absolute top-1 left-1 w-6 h-6 rounded-full bg-chalk shadow transition-transform ${view.enabled ? "translate-x-6" : ""}`} />
         </button>}
       </div>
+
+      {view.canToggle && (
+        <div className="mt-3">
+          <p className="text-xs font-bold mb-1.5">수집 간격</p>
+          <div className="flex gap-2" role="radiogroup" aria-label="정기 수집 간격">
+            {[30, 60].map((m) => {
+              const on = view.intervalMinutes === m;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => changeInterval(m)}
+                  disabled={busy !== null}
+                  className={`flex-1 h-9 rounded-xl text-sm font-bold border disabled:opacity-60 ${on ? "chip-on border-transparent" : "bg-white border-line text-ink"}`}
+                >
+                  {m === 30 ? "30분마다" : "1시간마다"}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[11px] text-ink-muted mt-1.5">30분으로 하면 부천 사이트에 보내는 요청이 2배가 돼요.</p>
+        </div>
+      )}
 
       <button
         type="button"

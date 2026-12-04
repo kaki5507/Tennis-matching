@@ -13,16 +13,32 @@ import { slotMatches, summarizeSlots } from "@/lib/courtAlert"
 
 export const CRAWL_OPEN_HOUR = 9 // 한국 시간 이 시각부터
 export const CRAWL_CLOSE_HOUR = 23 // 23시 정각 실행까지 포함
+export const CRAWL_INTERVALS = [30, 60] as const // 관리자가 고를 수 있는 정기 수집 간격(분)
+export type CrawlInterval = (typeof CRAWL_INTERVALS)[number]
 const CONCURRENCY = 4 // 부천 사이트에 한꺼번에 보내는 요청 수 (예의상 소수로)
 
 export async function getCrawlSetting() {
   const row = await prisma.courtCrawlSetting.findUnique({ where: { id: 1 } })
   return {
     enabled: row?.enabled ?? true,
+    intervalMinutes: normalizeInterval(row?.intervalMinutes),
     lastRunAt: row?.lastRunAt ?? null,
     lastRunSummary: row?.lastRunSummary ?? null,
     updatedAt: row?.updatedAt ?? null,
   }
+}
+
+export function normalizeInterval(v: unknown): CrawlInterval {
+  return v === 30 ? 30 : 60
+}
+
+/**
+ * 외부 크론은 30분마다(:00, :30) 호출합니다. 간격이 60분이면 정각 쪽 호출(분 < 30)만 실제로 수집합니다.
+ * 크론 호출이 몇 분 늦게 와도 같은 쪽으로 판단되도록 30분 단위 구간으로 나눕니다.
+ */
+export function shouldRunThisSlot(intervalMinutes: number, kstMinute: number): boolean {
+  if (intervalMinutes === 30) return true
+  return kstMinute < 30
 }
 
 export interface CrawlOutcome {
@@ -39,7 +55,11 @@ export async function runCourtCrawl(opts: { trigger: "cron" | "admin"; respectSw
   const kst = new Date(Date.now() + 9 * 3600_000)
   const hour = kst.getUTCHours()
   if (opts.respectHours && (hour < CRAWL_OPEN_HOUR || hour > CRAWL_CLOSE_HOUR)) return empty("수집 시간대(09~23시) 밖")
-  if (opts.respectSwitch && !(await getCrawlSetting()).enabled) return empty("관리자가 크롤링을 꺼 둔 상태")
+  if (opts.respectSwitch) {
+    const setting = await getCrawlSetting()
+    if (!setting.enabled) return empty("관리자가 크롤링을 꺼 둔 상태")
+    if (!shouldRunThisSlot(setting.intervalMinutes, kst.getUTCMinutes())) return empty("수집 간격 60분: 이번 호출은 건너뜀")
+  }
 
   const pad2 = (n: number) => String(n).padStart(2, "0")
   const monthPrefix = `${kst.getUTCFullYear()}-${pad2(kst.getUTCMonth() + 1)}`

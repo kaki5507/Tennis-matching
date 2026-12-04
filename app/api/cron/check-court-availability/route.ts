@@ -1,6 +1,7 @@
 // app/api/cron/check-court-availability/route.ts
 //
-// 외부 크론(cron-job.org)이 매시 정각에 호출합니다. (한국 시간 오전 9시 ~ 밤 11시, 하루 15번)
+// 외부 크론(cron-job.org)이 30분마다(:00, :30) 호출합니다. (한국 시간 오전 9시 ~ 밤 11시)
+// 관리자가 수집 간격을 60분으로 두면 정각 호출만 실제로 수집하고 :30 호출은 건너뜁니다.
 // 실제 수집 로직은 lib/courtCrawl.ts. 관리자가 크롤링 스위치를 꺼 두면 건너뜁니다.
 
 import { NextRequest, NextResponse } from "next/server"
