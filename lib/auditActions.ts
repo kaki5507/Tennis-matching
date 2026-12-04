@@ -21,6 +21,7 @@ export const AUDIT_ACTIONS = {
   MAINTENANCE_OFF: { label: "점검 모드 끔", group: "시스템", tone: "ok" },
   COURT_CRAWL_ON: { label: "빈 코트 크롤링 켬", group: "시스템", tone: "ok" },
   COURT_CRAWL_OFF: { label: "빈 코트 크롤링 끔", group: "시스템", tone: "danger" },
+  COURT_CRAWL_INTERVAL: { label: "빈 코트 수집 간격 변경", group: "시스템", tone: "info" },
   COURT_CRAWL_RUN: { label: "빈 코트 지금 갱신", group: "시스템", tone: "info" },
   MAINTENANCE_UPDATE: { label: "점검 안내 수정", group: "시스템", tone: "info" },
 } as const
