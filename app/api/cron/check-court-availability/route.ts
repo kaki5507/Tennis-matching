@@ -5,7 +5,7 @@
 // 실제 수집 로직은 lib/courtCrawl.ts. 관리자가 크롤링 스위치를 꺼 두면 건너뜁니다.
 
 import { NextRequest, NextResponse } from "next/server"
-import { runCourtCrawl } from "@/lib/courtCrawl"
+import { runCourtCrawl, recordCronCall } from "@/lib/courtCrawl"
 
 export const maxDuration = 60
 
@@ -19,5 +19,6 @@ export async function GET(request: NextRequest) {
   // ?force=1 : 시간대 제한만 무시 (끄기 스위치는 항상 존중)
   const force = request.nextUrl.searchParams.get("force") === "1"
   const out = await runCourtCrawl({ trigger: "cron", respectSwitch: true, respectHours: !force })
+  await recordCronCall(out.skipped ? `건너뜀: ${out.skipped}` : `수집함 (성공 ${out.ok} / 실패 ${out.failed})`).catch((e) => console.error("크론 호출 기록 실패:", e))
   return NextResponse.json({ success: true, checkedAt: new Date().toISOString(), ...out })
 }

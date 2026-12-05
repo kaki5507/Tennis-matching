@@ -126,6 +126,12 @@ export default function CourtCrawlAdmin({ onRefreshed }: { onRefreshed: () => vo
           {view.lastRunSummary ? ` · ${view.lastRunSummary}` : ""}
         </p>
       )}
+      <p className="text-xs text-ink-muted mt-1">
+        마지막 크론 호출:{" "}
+        {view.lastCronAt
+          ? `${new Date(view.lastCronAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })}${view.lastCronNote ? ` · ${view.lastCronNote}` : ""}`
+          : "기록 없음"}
+      </p>
     </section>
   );
 }

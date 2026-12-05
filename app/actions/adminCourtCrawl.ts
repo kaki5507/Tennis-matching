@@ -13,6 +13,8 @@ export interface CrawlAdminView {
   intervalMinutes: number
   lastRunAt: string | null
   lastRunSummary: string | null
+  lastCronAt: string | null
+  lastCronNote: string | null
   canToggle: boolean
 }
 
@@ -20,7 +22,7 @@ export async function getCrawlAdmin(accessToken: string | null) {
   const auth = await requireCourtManager(accessToken)
   if (!auth.ok) return { success: false as const, error: auth.error }
   const s = await getCrawlSetting()
-  const data: CrawlAdminView = { enabled: s.enabled, intervalMinutes: s.intervalMinutes, lastRunAt: s.lastRunAt?.toISOString() ?? null, lastRunSummary: s.lastRunSummary, canToggle: auth.isAdmin }
+  const data: CrawlAdminView = { enabled: s.enabled, intervalMinutes: s.intervalMinutes, lastRunAt: s.lastRunAt?.toISOString() ?? null, lastRunSummary: s.lastRunSummary, lastCronAt: s.lastCronAt?.toISOString() ?? null, lastCronNote: s.lastCronNote, canToggle: auth.isAdmin }
   return { success: true as const, data }
 }
 

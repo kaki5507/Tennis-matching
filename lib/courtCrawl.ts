@@ -24,6 +24,8 @@ export async function getCrawlSetting() {
     intervalMinutes: normalizeInterval(row?.intervalMinutes),
     lastRunAt: row?.lastRunAt ?? null,
     lastRunSummary: row?.lastRunSummary ?? null,
+    lastCronAt: row?.lastCronAt ?? null,
+    lastCronNote: row?.lastCronNote ?? null,
     updatedAt: row?.updatedAt ?? null,
   }
 }
@@ -148,4 +150,14 @@ export async function runCourtCrawl(opts: { trigger: "cron" | "admin"; respectSw
     update: { lastRunAt: new Date(), lastRunSummary: summary },
   })
   return { ok, failed, newSlots, results }
+}
+
+/** 외부 크론 호출 기록. 건너뛴 호출도 남겨서 "크론이 아예 안 왔는지 / 와서 건너뛰었는지"를 관리자가 구분할 수 있게 합니다. */
+export async function recordCronCall(note: string) {
+  const now = new Date()
+  await prisma.courtCrawlSetting.upsert({
+    where: { id: 1 },
+    create: { id: 1, lastCronAt: now, lastCronNote: note },
+    update: { lastCronAt: now, lastCronNote: note },
+  })
 }
