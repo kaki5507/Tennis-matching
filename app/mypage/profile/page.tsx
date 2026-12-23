@@ -157,17 +157,17 @@ export default function ProfileEditPage() {
             <div className="space-y-2">
               <Label>성별</Label>
               <select name="gender" value={formData.gender} onChange={handleChange} className="flex h-10 w-full rounded-md border border-slate-200 surface px-3 py-2 text-sm outline-none focus-ok">
-                <option value="MALE">남성 (MALE)</option>
-                <option value="FEMALE">여성 (FEMALE)</option>
+                <option value="MALE">남성</option>
+                <option value="FEMALE">여성</option>
               </select>
             </div>
             
             <div className="space-y-2">
               <Label>선호 포지션 (특기)</Label>
               <select name="preferredPos" value={formData.preferredPos} onChange={handleChange} className="flex h-10 w-full rounded-md border border-slate-200 surface px-3 py-2 text-sm outline-none focus-ok">
-                <option value="ANY">상관없음 (ANY)</option>
-                <option value="FOREHAND">포핸드 (FOREHAND)</option>
-                <option value="BACKHAND">백핸드 (BACKHAND)</option>
+                <option value="ANY">상관없음</option>
+                <option value="FOREHAND">포핸드 쪽</option>
+                <option value="BACKHAND">백핸드 쪽</option>
               </select>
             </div>
           </div>

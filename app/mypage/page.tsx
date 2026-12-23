@@ -14,6 +14,9 @@ import CourtWatchList from "./CourtWatchList";
 import TennisLoader from "@/components/TennisLoader";
 import { getAccessToken } from "@/lib/authToken";
 import { isPast } from "@/lib/matchDisplay";
+import { normalizeLevelLabel } from "@/lib/ntrpLevels";
+
+const POS_LABEL: Record<string, string> = { ANY: "위치 상관없음", FOREHAND: "포핸드 쪽 선호", BACKHAND: "백핸드 쪽 선호" };
 
 interface CourtData {
   name: string;
@@ -111,10 +114,10 @@ export default function MyPage() {
           <span className="text-slate-500 text-sm font-medium">{match.gameType}</span>
         </div>
         <h3 className="text-lg heading">
-          {new Date(match.matchDate).toLocaleDateString("ko-KR", { month: 'long', day: 'numeric', weekday: 'short' })}
+          {new Date(match.matchDate).toLocaleDateString("ko-KR", { month: 'long', day: 'numeric', weekday: 'short', timeZone: 'UTC' })}
         </h3>
         <p className="text-sm text-slate-600 mt-1">
-          📍 {match.court?.name || "코트 미정"} | ⏰ {new Date(match.startTime).toLocaleTimeString("ko-KR", { hour: '2-digit', minute: '2-digit' })}
+          {match.court?.name || "코트 미정"} · {new Date(match.startTime).toLocaleTimeString("ko-KR", { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })}
         </p>
       </div>
       <Link href={`/matches/${match.id}`}>
@@ -129,79 +132,74 @@ export default function MyPage() {
   const evalCount = profile?.ntrpCount || 0;
 
   return (
-    <div className="min-h-screen page-bg py-10 px-4">
-      <div className="max-w-3xl mx-auto space-y-10">
+    <div className="min-h-screen page-bg py-6 sm:py-10 px-4">
+      <div className="max-w-3xl mx-auto space-y-6">
         
         {/* 프로필 헤더 */}
-        <div className="surface p-8 rounded-2xl shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <div className="flex items-center gap-6">
+        <div className="surface p-5 sm:p-7 rounded-2xl shadow-sm">
+          <div className="flex items-center gap-4 sm:gap-5">
             {profile?.profileUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={profile.profileUrl} alt={`${displayNickname} 프로필 사진`} className="w-20 h-20 rounded-full object-cover shrink-0 ring-4 ring-ok-soft" />
+              <img src={profile.profileUrl} alt={`${displayNickname} 프로필 사진`} className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover shrink-0 ring-4 ring-ok-soft" />
             ) : (
-              <div className="w-20 h-20 bg-ok-soft text-ok rounded-full flex items-center justify-center text-3xl font-bold shrink-0">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-ok-soft text-ok rounded-full flex items-center justify-center text-2xl sm:text-3xl font-bold shrink-0">
                 {displayNickname.charAt(0).toUpperCase()}
               </div>
             )}
-            <div>
-              <h1 className="text-2xl heading">{displayNickname} 님</h1>
-              
-              {/* 💡 [수정] 뱃지 영역: 자가 평가와 동료 평가(진짜 실력)를 나란히 배치 */}
-              <div className="flex flex-wrap items-center gap-2 mt-3">
-                {/* 1. 자가 입력 구력 */}
-                <span className="bg-slate-100 text-slate-600 text-sm px-3 py-1 rounded-full font-medium border border-slate-200">
-                  🙋‍♂️ 자칭: {profile?.tennisLevel || "미입력"}
-                </span>
-                
-                {/* 2. 동료 평가 기반 진짜 NTRP (3회 이상이면 점수 공개, 아니면 분석 중 표시) */}
-                {/* 🌟 [수정 후] 0.5 단위 반올림 적용 */}
-                {evalCount >= 3 ? (
-                  <span className="badge-info text-sm px-3 py-1 rounded-full font-bold shadow-sm">
-                    🏆 검증된 NTRP: {(Math.round(Number(profile?.ntrpScore) * 2) / 2).toFixed(1)}
-                  </span>
-                ) : (
-                  <span className="bg-slate-100 text-slate-500 text-sm px-3 py-1 rounded-full font-medium border border-dashed border-slate-300">
-                    🔍 실력 분석 중 ({evalCount}/3)
-                  </span>
-                )}
-
-                {/* 3. 포지션 뱃지 */}
-                <span className="bg-orange-50 text-orange-600 text-sm px-3 py-1 rounded-full font-medium border border-orange-100">
-                  🏸 {profile?.preferredPos === "ANY" ? "올라운더" : profile?.preferredPos || "미입력"}
-                </span>
-              </div>
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl heading truncate">{displayNickname} 님</h1>
+              <p className="text-xs text-slate-500 mt-0.5 truncate">{userEmail}</p>
             </div>
           </div>
-          
-          <Link href="/mypage/profile" className="w-full sm:w-auto mt-4 sm:mt-0">
-            <Button variant="outline" className="w-full sm:w-auto border-slate-300 text-slate-700 hover:bg-slate-50">
-              프로필 수정
-            </Button>
-          </Link>
-          {userId && (
-            <Link href={`/users/${userId}`} className="w-full sm:w-auto mt-2 sm:mt-0 sm:ml-2">
-              <Button variant="outline" className="w-full sm:w-auto border-slate-300 text-slate-700 hover:bg-slate-50">
-                📊 내 전적 보기
+
+          {/* 내가 고른 구력 · 동료 평가로 검증된 실력 · 선호 위치 */}
+          <div className="flex flex-wrap items-center gap-1.5 mt-4">
+            <span className="bg-slate-100 text-slate-600 text-xs sm:text-sm px-3 py-1 rounded-full font-medium border border-slate-200">
+              내 구력 {profile?.tennisLevel ? normalizeLevelLabel(profile.tennisLevel) : "미입력"}
+            </span>
+            {evalCount >= 3 ? (
+              <span className="badge-info text-xs sm:text-sm px-3 py-1 rounded-full font-bold">
+                검증된 NTRP {(Math.round(Number(profile?.ntrpScore) * 2) / 2).toFixed(1)}
+              </span>
+            ) : (
+              <span className="bg-slate-50 text-slate-500 text-xs sm:text-sm px-3 py-1 rounded-full font-medium border border-dashed border-slate-300">
+                실력 분석 중 {evalCount}/3
+              </span>
+            )}
+            <span className="bg-slate-100 text-slate-600 text-xs sm:text-sm px-3 py-1 rounded-full font-medium border border-slate-200">
+              {POS_LABEL[profile?.preferredPos ?? ""] ?? "위치 상관없음"}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 mt-5">
+            <Link href="/mypage/profile">
+              <Button variant="outline" className="w-full border-slate-300 text-slate-700 hover:bg-slate-50">
+                프로필 수정
               </Button>
             </Link>
-          )}
+            <Link href={userId ? `/users/${userId}` : "/mypage"}>
+              <Button variant="outline" className="w-full border-slate-300 text-slate-700 hover:bg-slate-50">
+                내 전적 보기
+              </Button>
+            </Link>
+          </div>
         </div>
 
         {/* [NEW] 알림 설정 카드 */}
-        <div className="surface p-6 rounded-2xl shadow-sm">
-          <h2 className="text-lg heading mb-3">🔔 알림 설정</h2>
+        <div className="surface p-5 sm:p-6 rounded-2xl shadow-sm">
+          <h2 className="text-lg heading mb-3">알림 설정</h2>
           {userId && <NotificationOptIn marketingAgreed={marketingAgreed} />}
         </div>
 
         {/* [NEW] 관심 테니스장 예약 알림 */}
-        <div id="court-watch" className="surface p-6 rounded-2xl shadow-sm mt-6 scroll-mt-20">
-          <h2 className="text-lg heading mb-3">📅 테니스장 예약 오픈 알림</h2>
+        <div id="court-watch" className="surface p-5 sm:p-6 rounded-2xl shadow-sm scroll-mt-20">
+          <h2 className="text-lg heading mb-3">빈 코트 알림</h2>
           {userId && <CourtWatchList userId={userId} />}
         </div>
 
         {/* [NEW] 허위구력 자동조정 이력 안내 (본인에게만 표시) */}
         {profile && (profile.levelMismatchCount ?? 0) > 0 && (
-          <div className="alert-warn border rounded-2xl p-4 mt-6 text-sm">
+          <div className="alert-warn border rounded-2xl p-4 text-sm">
             ⚠️ 동료 평가 결과를 바탕으로 구력 정보가 자동 조정된 이력이 {profile.levelMismatchCount}회 있어요.
             신고하신 구력과 동료들의 평가가 반복해서 크게 다르면, 서비스 이용이 제한될 수 있습니다.
           </div>
@@ -210,7 +208,7 @@ export default function MyPage() {
         {/* ... (내가 만든 방, 참여한 방 영역 유지) ... */}
         <section>
           <h2 className="text-xl heading mb-4 flex items-center gap-2">
-            👑 내가 방장인 매칭
+            내가 방장인 매칭
             <span className="bg-slate-200 text-slate-600 text-xs px-2 py-1 rounded-full">{hosted.length}</span>
           </h2>
           {hosted.length === 0 ? (
@@ -224,7 +222,7 @@ export default function MyPage() {
 
         <section>
           <h2 className="text-xl heading mb-4 flex items-center gap-2">
-            🏃‍♂️ 참여 신청한 매칭
+            참여 신청한 매칭
             <span className="bg-slate-200 text-slate-600 text-xs px-2 py-1 rounded-full">{joined.length}</span>
           </h2>
           {joined.length === 0 ? (

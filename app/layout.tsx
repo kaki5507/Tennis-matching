@@ -6,6 +6,8 @@ import PageViewTracker from "@/components/PageViewTracker";
 import DialogHost from "@/components/DialogHost";
 import SiteHeader from "@/components/SiteHeader";
 import MaintenanceGate from "@/components/MaintenanceGate";
+import NavProgress from "@/components/NavProgress";
+import { Suspense } from "react";
 import { getMaintenanceState } from "@/lib/maintenance";
 
 const geistMono = Geist_Mono({
@@ -35,6 +37,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col">
         <PageViewTracker />
+        <Suspense fallback={null}>
+          <NavProgress />
+        </Suspense>
         <DialogHost />
         <MaintenanceGate initial={maintenance} header={<SiteHeader />}>
           {children}

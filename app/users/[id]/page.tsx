@@ -407,7 +407,7 @@ export default function UserRecordPage({ params }: { params: Promise<{ id: strin
                     <div>
                       <div className="text-sm font-medium text-slate-800">{m.courtName}</div>
                       <div className="text-xs text-slate-400">
-                        {new Date(m.matchDate).toLocaleDateString("ko-KR")}
+                        {new Date(m.matchDate).toLocaleDateString("ko-KR", { timeZone: "UTC" })}
                       </div>
                     </div>
                     <span

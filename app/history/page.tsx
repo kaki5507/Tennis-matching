@@ -74,7 +74,7 @@ export default async function HistoryPage({
                   {matches.map((match) => (
                     <tr key={match.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50">
                       <td className="px-6 py-4 text-slate-700 whitespace-nowrap">
-                        {new Date(match.matchDate).toLocaleDateString("ko-KR")}
+                        {new Date(match.matchDate).toLocaleDateString("ko-KR", { timeZone: "UTC" })}
                       </td>
                       <td className="px-6 py-4 text-slate-800 font-medium">{match.court.name}</td>
                       <td className="px-6 py-4 text-slate-600">{match.gameType}</td>
@@ -107,7 +107,7 @@ export default async function HistoryPage({
                   <div className="flex justify-between items-center mb-1">
                     <span className="font-bold text-slate-900">{match.court.name}</span>
                     <span className="text-xs text-slate-400">
-                      {new Date(match.matchDate).toLocaleDateString("ko-KR")}
+                      {new Date(match.matchDate).toLocaleDateString("ko-KR", { timeZone: "UTC" })}
                     </span>
                   </div>
                   <div className="text-xs text-slate-500 flex gap-3">

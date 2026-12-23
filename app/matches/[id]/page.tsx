@@ -69,7 +69,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
             </div>
           </div>
           <h1 className="text-3xl font-bold mb-3">
-            {new Date(match.matchDate).toLocaleDateString("ko-KR", { month: 'long', day: 'numeric', weekday: 'short' })} 테니스 칠 분 구해요!
+            {new Date(match.matchDate).toLocaleDateString("ko-KR", { month: 'long', day: 'numeric', weekday: 'short', timeZone: 'UTC' })} 테니스 칠 분 구해요!
           </h1>
           <p className="text-chalk flex items-center gap-2 text-lg">
             📍 {match.court?.name || "코트 미정"}
@@ -82,7 +82,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
             <div>
               <p className="text-sm text-slate-500 mb-1">시작 시간</p>
               <p className="font-bold text-slate-900">
-                {new Date(match.startTime).toLocaleTimeString("ko-KR", { hour: '2-digit', minute: '2-digit' })}
+                {new Date(match.startTime).toLocaleTimeString("ko-KR", { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })}
               </p>
             </div>
             <div>
@@ -144,7 +144,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
           {/* 서버는 로그인 정보를 알 수 없으므로 항상 내려보내고, 화면(브라우저)에서 방장인 경우에만 보여줍니다. 실제 권한은 서버 액션이 따로 검사 */}
           <HostDashboard hostId={match.hostId} matchId={match.id} currentStatus={match.status} costPerPerson={match.costPerPerson}
             matchDate={dateStr}
-            startTime={`${String(match.startTime.getHours()).padStart(2, "0")}:${String(match.startTime.getMinutes()).padStart(2, "0")}`}
+            startTime={`${String(match.startTime.getUTCHours()).padStart(2, "0")}:${String(match.startTime.getUTCMinutes()).padStart(2, "0")}`}
             description={match.description ?? ""}
           />
 

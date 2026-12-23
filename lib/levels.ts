@@ -24,7 +24,7 @@ export interface LevelDef {
 export const LEVELS: LevelDef[] = [
   { level: 1, name: "새싹", emoji: "🌱", minXp: 0, minPlayed: 0, minVisitDays: 0, minManner: 0, ringHint: "기본 테두리" },
   { level: 2, name: "루키", emoji: "🎾", minXp: 50, minPlayed: 3, minVisitDays: 0, minManner: 0, ringHint: "초록 테두리" },
-  { level: 3, name: "레귤러", emoji: "🏸", minXp: 200, minPlayed: 10, minVisitDays: 7, minManner: 0, ringHint: "파란 테두리" },
+  { level: 3, name: "레귤러", emoji: "🔥", minXp: 200, minPlayed: 10, minVisitDays: 7, minManner: 0, ringHint: "파란 테두리" },
   { level: 4, name: "베테랑", emoji: "🛡️", minXp: 600, minPlayed: 30, minVisitDays: 30, minManner: 0, ringHint: "보라 테두리" },
   { level: 5, name: "에이스", emoji: "⭐", minXp: 1500, minPlayed: 70, minVisitDays: 90, minManner: 0, ringHint: "금색 테두리" },
   { level: 6, name: "마스터", emoji: "💎", minXp: 3500, minPlayed: 150, minVisitDays: 180, minManner: 0, ringHint: "반짝이는 테두리" },
