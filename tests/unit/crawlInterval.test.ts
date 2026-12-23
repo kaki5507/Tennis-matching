@@ -14,7 +14,15 @@ describe("shouldRunThisSlot", () => {
     expect(shouldRunThisSlot(60, 30)).toBe(false)
     expect(shouldRunThisSlot(60, 34)).toBe(false)
   })
+  it("120분 간격이면 9시부터 2시간마다의 정각만", () => {
+    expect(shouldRunThisSlot(120, 0, 9)).toBe(true)
+    expect(shouldRunThisSlot(120, 3, 11)).toBe(true)
+    expect(shouldRunThisSlot(120, 0, 23)).toBe(true)
+    expect(shouldRunThisSlot(120, 0, 10)).toBe(false)
+    expect(shouldRunThisSlot(120, 30, 9)).toBe(false)
+  })
   it("이상한 값은 60분", () => {
+    expect(normalizeInterval(120)).toBe(120)
     expect(normalizeInterval(15)).toBe(60)
     expect(normalizeInterval(undefined)).toBe(60)
     expect(normalizeInterval(30)).toBe(30)

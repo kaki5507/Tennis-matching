@@ -6,7 +6,7 @@
 import { prisma } from "@/lib/tournamentData"
 import { requireAdmin, requireCourtManager } from "@/lib/adminAuth"
 import { logAdminAction } from "@/lib/auditLog"
-import { getCrawlSetting, runCourtCrawl, normalizeInterval } from "@/lib/courtCrawl"
+import { getCrawlSetting, runCourtCrawl, normalizeInterval, intervalLabel } from "@/lib/courtCrawl"
 
 export interface CrawlAdminView {
   enabled: boolean
@@ -42,14 +42,14 @@ export async function setCrawlEnabled(accessToken: string | null, enabled: boole
 export async function setCrawlInterval(accessToken: string | null, minutes: number) {
   const auth = await requireAdmin(accessToken)
   if (!auth.ok) return { success: false as const, error: auth.error }
-  if (minutes !== 30 && minutes !== 60) return { success: false as const, error: "30분 또는 60분만 고를 수 있어요." }
+  if (minutes !== 30 && minutes !== 60 && minutes !== 120) return { success: false as const, error: "30분, 1시간, 2시간 중에서만 고를 수 있어요." }
   const intervalMinutes = normalizeInterval(minutes)
   await prisma.courtCrawlSetting.upsert({
     where: { id: 1 },
     create: { id: 1, intervalMinutes, updatedBy: auth.userId },
     update: { intervalMinutes, updatedBy: auth.userId, updatedAt: new Date() },
   })
-  await logAdminAction({ adminId: auth.userId, action: "COURT_CRAWL_INTERVAL", detail: `${intervalMinutes}분` })
+  await logAdminAction({ adminId: auth.userId, action: "COURT_CRAWL_INTERVAL", detail: intervalLabel(intervalMinutes) })
   return { success: true as const, intervalMinutes }
 }
 

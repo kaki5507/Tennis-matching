@@ -8,6 +8,7 @@ import { RefreshCw } from "lucide-react";
 import { getCrawlAdmin, runCrawlNow, setCrawlEnabled, setCrawlInterval, type CrawlAdminView } from "@/app/actions/adminCourtCrawl";
 import { getAccessToken } from "@/lib/authToken";
 import { useAuthUser } from "@/lib/useAuthUser";
+import { CRAWL_INTERVALS, intervalLabel } from "@/lib/crawlInterval";
 
 export default function CourtCrawlAdmin({ onRefreshed }: { onRefreshed: () => void }) {
   const { userId } = useAuthUser();
@@ -67,7 +68,7 @@ export default function CourtCrawlAdmin({ onRefreshed }: { onRefreshed: () => vo
         <div>
           <p className="text-sm font-extrabold">🛠 빈 코트 수집</p>
           <p className="text-xs text-ink-muted mt-0.5">
-            정기 수집({view.intervalMinutes === 30 ? "30분마다" : "매시 정각"}, 오전 9시~밤 11시) {view.enabled ? "켜짐" : "꺼짐"}
+            정기 수집({intervalLabel(view.intervalMinutes)}, 오전 9시~밤 11시) {view.enabled ? "켜짐" : "꺼짐"}
           </p>
         </div>
         {/* 좌우로 밀어서 켜고 끄는 스위치 (관리자만) */}
@@ -88,7 +89,7 @@ export default function CourtCrawlAdmin({ onRefreshed }: { onRefreshed: () => vo
         <div className="mt-3">
           <p className="text-xs font-bold mb-1.5">수집 간격</p>
           <div className="flex gap-2" role="radiogroup" aria-label="정기 수집 간격">
-            {[30, 60].map((m) => {
+            {CRAWL_INTERVALS.map((m) => {
               const on = view.intervalMinutes === m;
               return (
                 <button
@@ -100,12 +101,18 @@ export default function CourtCrawlAdmin({ onRefreshed }: { onRefreshed: () => vo
                   disabled={busy !== null}
                   className={`flex-1 h-9 rounded-xl text-sm font-bold border disabled:opacity-60 ${on ? "chip-on border-transparent" : "bg-white border-line text-ink"}`}
                 >
-                  {m === 30 ? "30분마다" : "1시간마다"}
+                  {intervalLabel(m)}
                 </button>
               );
             })}
           </div>
-          <p className="text-[11px] text-ink-muted mt-1.5">30분으로 하면 부천 사이트에 보내는 요청이 2배가 돼요.</p>
+          <p className="text-[11px] text-ink-muted mt-1.5">
+            {view.intervalMinutes === 30
+              ? "하루 약 30번 수집해요. 부천 사이트에 보내는 요청이 많아져요."
+              : view.intervalMinutes === 120
+                ? "9·11·13·15·17·19·21·23시 정각, 하루 8번 수집해요."
+                : "9시부터 23시까지 매시 정각, 하루 15번 수집해요."}
+          </p>
         </div>
       )}
 
